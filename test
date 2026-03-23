@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTML Learning Lab</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d0d0d;
+      --surface: #161616;
+      --card: #1e1e1e;
+      --border: #2e2e2e;
+      --accent: #e8ff5a;
+      --accent2: #ff6b35;
+      --accent3: #5af0ff;
+      --text: #f0f0f0;
+      --muted: #888;
+      --correct: #4ade80;
+      --wrong: #f87171;
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Syne', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Noise overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.5;
+    }
+
+    /* Header */
+    header {
+      position: relative;
+      z-index: 1;
+      padding: 48px 40px 32px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      background: var(--accent);
+      color: #000;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    header h1 {
+      font-size: clamp(28px, 5vw, 52px);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    header h1 span { color: var(--accent); }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      font-family: 'Space Mono', monospace;
+    }
+
+    /* Score bar */
+    .score-bar {
+      position: relative;
+      z-index: 1;
+      padding: 16px 40px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .score-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+    }
+
+    .score-label { color: var(--muted); }
+
+    .score-val {
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .score-val.correct { color: var(--correct); }
+    .score-val.wrong { color: var(--wrong); }
+    .score-val.total { color: var(--accent); }
+
+    .progress-wrap {
+      flex: 1;
+      min-width: 120px;
+      height: 6px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent3));
+      border-radius: 99px;
+      transition: width 0.5s ease;
+      width: 0%;
+    }
+
+    /* Main layout */
+    main {
+      position: relative;
+      z-index: 1;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 48px 24px;
+    }
+
+    /* Section headers */
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 24px;
+      margin-top: 48px;
+    }
+
+    .section-header:first-child { margin-top: 0; }
+
+    .section-num {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: #000;
+      background: var(--accent2);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .section-title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .section-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* Question cards */
+    .question-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 16px;
+      transition: border-color 0.2s;
+    }
+
+    .question-card:hover { border-color: #3e3e3e; }
+
+    .q-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .q-text {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+
+    .q-text code {
+      font-family: 'Space Mono', monospace;
+      background: #0d0d0d;
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 13px;
+      color: var(--accent3);
+    }
+
+    /* MCQ options */
+    .options {
+      display: grid;
+      gap: 8px;
+    }
+
+    .option-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #252500;
+    }
+
+    .option-btn .opt-key {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-weight: 700;
+    }
+
+    .option-btn.correct-ans {
+      background: #0a2a14;
+      border-color: var(--correct);
+      color: var(--correct);
+    }
+
+    .option-btn.correct-ans .opt-key {
+      background: var(--correct);
+      color: #000;
+      border-color: var(--correct);
+    }
+
+    .option-btn.wrong-ans {
+      background: #2a0a0a;
+      border-color: var(--wrong);
+      color: var(--wrong);
+    }
+
+    .option-btn.wrong-ans .opt-key {
+      background: var(--wrong);
+      color: #000;
+      border-color: var(--wrong);
+    }
+
+    .option-btn:disabled { cursor: default; }
+
+    /* Fill in the blank */
+    .fill-wrap {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .fill-input {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      color: var(--text);
+      font-family: 'Space Mono', monospace;
+      font-size: 14px;
+      outline: none;
+      width: 200px;
+      transition: border-color 0.2s;
+    }
+
+    .fill-input:focus { border-color: var(--accent); }
+    .fill-input.correct-field { border-color: var(--correct); background: #0a2a14; color: var(--correct); }
+    .fill-input.wrong-field { border-color: var(--wrong); background: #2a0a0a; color: var(--wrong); }
+
+    .check-btn {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      border-radius: var(--radius);
+      padding: 10px 18px;
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .check-btn:hover { opacity: 0.85; }
+    .check-btn:disabled { opacity: 0.4; cursor: default; }
+
+    /* Drag and drop */
+    .drag-area {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .drag-item {
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      background: var(--surface);
+      border: 1px solid var(--accent3);
+      color: var(--accent3);
+      padding: 6px 14px;
+      border-radius: 4px;
+      cursor: grab;
+      user-select: none;
+      transition: opacity 0.2s;
+    }
+
+    .drag-item.dragging { opacity: 0.3; }
+    .drag-item.used { opacity: 0.3; pointer-events: none; border-color: var(--border); color: var(--muted); }
+
+    .drop-zone {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-height: 44px;
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 8px 12px;
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      color: var(--muted);
+      transition: border-color 0.2s;
+    }
+
+    .drop-zone.drag-over { border-color: var(--accent); }
+
+    .dropped-tag {
+      background: #252500;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .dropped-tag:hover { opacity: 0.6; }
+
+    /* Feedback */
+    .feedback {
+      margin-top: 12px;
+      font-size: 13px;
+      font-family: 'Space Mono', monospace;
+      display: none;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.5;
+    }
+
+    .feedback.show { display: flex; }
+    .feedback.ok { color: var(--correct); }
+    .feedback.bad { color: var(--wrong); }
+
+    .feedback-icon { font-size: 16px; flex-shrink: 0; }
+
+    /* Code block question */
+    .code-block {
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      color: #ccc;
+      line-height: 1.8;
+      margin-bottom: 16px;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .code-block .tag { color: var(--accent3); }
+    .code-block .attr { color: var(--accent2); }
+    .code-block .val { color: var(--correct); }
+    .code-block .comment { color: #666; }
+
+    /* Finish panel */
+    #finish-panel {
+      display: none;
+      text-align: center;
+      padding: 64px 24px;
+    }
+
+    #finish-panel.show { display: block; }
+
+    .finish-score {
+      font-size: 80px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .finish-score span { color: var(--accent); }
+
+    .finish-msg {
+      font-size: 18px;
+      color: var(--muted);
+      margin: 16px 0 40px;
+      font-family: 'Space Mono', monospace;
+    }
+
+    .restart-btn {
+      display: inline-block;
+      background: transparent;
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      padding: 14px 40px;
+      border-radius: var(--radius);
+      font-family: 'Syne', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.03em;
+    }
+
+    .restart-btn:hover { background: var(--accent); color: #000; }
+
+    /* Animations */
+    @keyframes pop {
+      0% { transform: scale(0.95); opacity: 0; }
+      60% { transform: scale(1.02); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .question-card { animation: pop 0.3s ease forwards; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .shake { animation: shake 0.4s ease; }
+
+    /* Badge */
+    .badge {
+      display: inline-block;
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 99px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .badge-beginner { background: #1a2e1a; color: var(--correct); }
+    .badge-intermediate { background: #2e1f00; color: var(--accent); }
+    .badge-advanced { background: #2e0a1a; color: #ff7eb8; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">
+      <span class="logo-tag">&lt;/&gt;</span>
+      <span class="subtitle">GITHUB PAGES · HTML LEARNING</span>
+    </div>
+    <h1>HTML <span>Test</span> Lab</h1>
+  </div>
+  <div style="font-family:'Space Mono',monospace;font-size:12px;color:var(--muted);text-align:right;line-height:1.8">
+    Basics → Structure → Semantics<br>
+    <span style="color:var(--accent)">20 questions</span> across 4 sections
+  </div>
+</header>
+
+<div class="score-bar">
+  <div class="score-item">
+    <span class="score-label">Score</span>
+    <span class="score-val total" id="score-num">0</span>
+  </div>
+  <div class="score-item">
+    <span class="score-label">✓</span>
+    <span class="score-val correct" id="correct-num">0</span>
+  </div>
+  <div class="score-item">
+    <span class="score-label">✗</span>
+    <span class="score-val wrong" id="wrong-num">0</span>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-fill" id="progress"></div>
+  </div>
+  <div class="score-item">
+    <span class="score-label" id="progress-label" style="font-family:'Space Mono',monospace;font-size:12px;color:var(--muted)">0 / 20</span>
+  </div>
+</div>
+
+<main id="quiz-main">
+
+  <!-- SECTION 1 -->
+  <div class="section-header">
+    <div class="section-num">1</div>
+    <div class="section-title">Basics & Syntax</div>
+    <div class="section-line"></div>
+    <span class="badge badge-beginner">Beginner</span>
+  </div>
+
+  <!-- Q1 MCQ -->
+  <div class="question-card" id="q1">
+    <div class="q-label">Q1 · Multiple Choice</div>
+    <div class="q-text">What does <code>HTML</code> stand for?</div>
+    <div class="options">
+      <button class="option-btn" onclick="checkMCQ('q1','A',['B'])">
+        <span class="opt-key">A</span> Hyper Text Markup Language
+      </button>
+      <button class="option-btn" onclick="checkMCQ('q1','B',['B'])">
+        <span class="opt-key">B</span> High Technology Modern Language
+      </button>
+      <button class="option-btn" onclick="checkMCQ('q1','C',['B'])">
+        <span class="opt-key">C</span> Hyper Transfer Markup Language
+      </button>
+      <button class="option-btn" onclick="checkMCQ('q1','D',['B'])">
+        <span class="opt-key">D</span> Home Tool Markup Language
+      </button>
+    </div>
+    <div class="feedback" id="q1-fb"></div>
+  </div>
+
+  <!-- Q2 MCQ -->
+  <div class="question-card" id="q2">
+    <div class="q-label">Q2 · Multiple Choice</div>
+    <div class="q-text">Which tag is used to define the <strong>largest</strong> heading in HTML?</div>
+    <div class="options">
+      <button class="option-btn" onclick="checkMCQ('q2','A',['A'])">
+        <span class="opt-key">A</span> <code>&lt;h1&gt;</code>
+      </button>
+      <button class="option-btn" onclick="checkMCQ('q2','B',['A'])">
+        <span class="opt-key">B</span> <code>&lt;h6&gt;</code>
+      </button>
+      <button class="option-btn" onclick="checkMCQ('q2','C',['A'])">
+        <span class="opt-key">C</span> <code>&lt;heading&gt;</code>
+      </button>
+      <button class="option-btn" onclick="checkMCQ('q2','D',['A'])">
+        <span class="opt-key">D</span> <code>&lt;header&gt;</code>
+      </button>
+    </div>
+    <div class="feedback" id="q2-fb"></div>
+  </div>
+
+  <!-- Q3 Fill -->
+  <div class="question-card" id="q3">
+    <div class="q-label">Q3 · Fill in the Blank</div>
+    <div class="q-text">The <code>&lt;!DOCTYPE html&gt;</code> declaration must appear at the ________ of an HTML document.</div>
+    <div class="fill-wrap">
+      <input class="fill-input" id="q3-input" placeholder="type answer…" />
+      <button class="check-btn" onclick="checkFill('q3', ['top','beginning','start'])">Check</button>
+    </div>
+    <div class="feedback" id="q3-fb"></div>
+  </div>
+
+  <!-- Q4 MCQ -->
+  <div class="question-card" id="q4">
+    <div class="q-label">Q4 · Multiple Choice</div>
+    <div class="q-text">Which of the following is a <strong>self-closing</strong> tag?</div>
+    <div class="options">
+      <button class="option-btn" onclick="checkMCQ('q4','A',['C'])">
+        <span class="opt-key">A</span> <code>&lt;div&gt;</code>
+      </button>
+      <button class="option-btn" onclick="checkMCQ('q4','B',['C'])">
+        <span class="opt-key">B</span> <code>&lt;p&gt;</code>
+      </button>
+      <button class="option-btn" onclick="checkMCQ('q4','C',['C'])">
+        <span class="opt-key">C</span> <code>&lt;br&gt;</code>
+      </button>
+      <button class="option-btn" onclick="checkMCQ('q4','D',['C'])">
+        <span class="opt-key">D</span> <code>&lt;span&gt;</code>
+      </button>
+    </div>
+    <div class="feedback" id="q4-fb"></div>
+  </div>
+
+  <!-- Q5 Fill -->
+  <div class="question-card" id="q5">
+    <div class="q-label">Q5 · Fill in the Blank</div>
+    <div class="q-text">In HTML, comments are written using <code>&lt;!--</code> and closed with ________.</div>
+    <div class="fill-wrap">
+      <input class="fill-input" id="q5-input" placeholder="type answer…" />
+      <button class="check-btn" onclick="checkFill('q5', ['-->','-- >'])">Check</button>
+    </div>
+    <div class="feedback" id="q5-fb"></div>
+  </div>
+
+  <!-- SECTION 2 -->
+  <div class="section-header">
+    <div class="section-num">2</div>
+    <div class="section-title">Links, Images & Attributes</div>
+    <div class="section-line"></div>
+    <span class="badge badge-beginner">Beginner</span>
+  </div>
+
+  <!-- Q6 MCQ -->
+  <div class="question-card" id="q6">
+    <div class="q-label">Q6 · Multiple Choice</div>
+    <div class="q-text">Which attribute specifies the URL of an <code>&lt;a&gt;</code> tag?</div>
+    <div class="options">
+      <button class="option-btn" onclick="checkMCQ('q6','A',['B'])">
+        <span class="opt-key">A</span> <code>src</code>
+      </button>
+      <button class="option-btn" onclick="checkMCQ('q6','B',['B'])">
+        <span class="opt-key">B</span> <code>href</code>
+      </button>
+      <button class="option-btn" onclick="checkMCQ('q6','C',['B'])">
+        <span class="opt-key">C</span> <code>link</code>
+      </button>
+      <button class="option-btn" onclick="checkMCQ('q6','D',['B'])">
+        <span class="opt-key">D</span> <code>url</code>
+      </button>
+    </div>
+    <div class="feedback" id="q6-fb"></div>
+  </div>
+
+  <!-- Q7 Code reading -->
+  <div class="question-card" id="q7">
+    <div class="q-label">Q7 · Code Reading</div>
+    <div class="q-text">What is missing from this <code>&lt;img&gt;</code> tag to be accessible?</div>
+    <div class="code-block"><span class="tag">&lt;img</span> <span class="attr">src</span>=<span class="val">"photo.jpg"</span><span class="tag">&gt;</span></div>
+    <div class="options">
+      <button class="option-btn" onclick="checkMCQ('q7','A',['A'])">
+        <span class="opt-key">A</span> The <code>alt</code> attribute for alternative text
+      </button>
+      <button class="option-btn" onclick="checkMCQ('q7','B',['A'])">
+        <span class="opt-key">B</span> The <code>width</code> and <code>height</code> attributes
+      </button>
+      <button class="option-btn" onclick="checkMCQ('q7','C',['A'])">
+        <span class="opt-key">C</span> A closing <code>&lt;/img&gt;</code> tag
+      </button>
+      <button class="option-btn" onclick="checkMCQ('q7','D',['A'])">
+        <span class="opt-key">D</span> The <code>title</code> attribute
+      </button>
+    </div>
+    <div class="feedback" id="q7-fb"></div>
+  </div>
+
+  <!-- Q8 Fill -->
+  <div class="question-card" id="q8">
+    <div class="q-label">Q8 · Fill in the Blank</div>
+    <div class="q-text">To open a link in a new browser tab, use <code>target="________"</code>.</div>
+    <div class="fill-wrap">
+      <input class="fill-input" id="q8-input" placeholder="type answer…" />
+      <button class="check-btn" onclick="checkFill('q8', ['_blank'])">Check</button>
+    </div>
+    <div class="feedback" id="q8-fb"></div>
+  </div>
+
+  <!-- Q9 Drag -->
+  <div class="question-card" id="q9">
+    <div class="q-label">Q9 · Drag & Drop</div>
+    <div class="q-text">Build a valid image tag by dragging pieces into order:</div>
+    <div class="drag-area" id="q9-bank">
+      <div class="drag-item" draggable="true" data-val='&lt;img'>&lt;img</div>
+      <div class="drag-item" draggable="true" data-val='src="img.png"'>src="img.png"</div>
+      <div class="drag-item" draggable="true" data-val='alt="photo"'>alt="photo"</div>
+      <div class="drag-item" draggable="true" data-val='>'>></div>
+      <div class="drag-item" draggable="true" data-val='style="color:red"'>style="color:red"</div>
+    </div>
+    <div class="drop-zone" id="q9-drop" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleDrop('q9',event)">
+      Drop tags here in order…
+    </div>
+    <div style="margin-top:10px;display:flex;gap:8px;">
+      <button class="check-btn" onclick="checkDrag('q9', ['&lt;img','src=&quot;img.png&quot;','alt=&quot;photo&quot;','>'])">Check</button>
+      <button class="check-btn" style="background:var(--surface);color:var(--text);border:1px solid var(--border);" onclick="resetDrag('q9')">Reset</button>
+    </div>
+    <div class="feedback" id="q9-fb"></div>
+  </div>
+
+  <!-- Q10 MCQ -->
+  <div class="question-card" id="q10">
+    <div class="q-label">Q10 · Multiple Choice</div>
+    <div class="q-text">Which HTML tag embeds an <strong>external webpage</strong> inside your page?</div>
+    <div class="options">
+      <button class="option-btn" onclick="checkMCQ('q10','A',['D'])">
+        <span class="opt-key">A</span> <code>&lt;embed&gt;</code>
+      </button>
+      <button class="option-btn" onclick="checkMCQ('q10','B',['D'])">
+        <span class="opt-key">B</span> <code>&lt;frame&gt;</code>
+      </button>
+      <button class="option-btn" onclick="checkMCQ('q10','C',['D'])">
+        <span class="opt-key">C</span> <code>&lt;object&gt;</code>
+      </button>
+      <button class="option-btn" onclick="checkMCQ('q10','D',['D'])">
+        <span class="opt-key">D</span> <code>&lt;iframe&gt;</code>
+      </button>
+    </div>
+    <div class="feedback" id="q10-fb"></div>
+  </div>
+
+  <!-- SECTION 3 -->
+  <div class="section-header">
+    <div class="section-num">3</div>
+    <div class="section-title">Lists, Tables & Forms</div>
+    <div class="section-line"></div>
+    <span class="badge badge-intermediate">Intermediate</span>
+  </div>
+
+  <!-- Q11 MCQ -->
+  <div class="question-card" id="q11">
+    <div class="q-label">Q11 · Multiple Choice</div>
+    <div class="q-text">Which tag creates an <strong>ordered</strong> (numbered) list?</div>
+    <div class="options">
+      <button class="option-btn" onclick="checkMCQ('q11','A',['B'])">
+        <span class="opt-key">A</span> <code>&lt;ul&gt;</code>
+      </button>
+      <button class="option-btn" onclick="checkMCQ('q11','B',['B'])">
+        <span class="opt-key">B</span> <code>&lt;ol&gt;</code>
+      </button>
+      <button class="option-btn" onclick="checkMCQ('q11','C',['B'])">
+        <span class="opt-key">C</span> <code>&lt;li&gt;</code>
+      </button>
+      <button class="option-btn" onclick="checkMCQ('q11','D',['B'])">
+        <span class="opt-key">D</span> <code>&lt;dl&gt;</code>
+      </button>
+    </div>
+    <div class="feedback" id="q11-fb"></div>
+  </div>
+
+  <!-- Q12 Fill -->
+  <div class="question-card" id="q12">
+    <div class="q-label">Q12 · Fill in the Blank</div>
+    <div class="q-text">In an HTML table, the <code>________</code> tag defines a header cell (bold & centered by default).</div>
+    <div class="fill-wrap">
+      <input class="fill-input" id="q12-input" placeholder="type tag…" />
+      <button class="check-btn" onclick="checkFill('q12', ['<th>','th','&lt;th&gt;'])">Check</button>
+    </div>
+    <div class="feedback" id="q12-fb"></div>
+  </div>
+
+  <!-- Q13 MCQ -->
+  <div class="question-card" id="q13">
+    <div class="q-label">Q13 · Multiple Choice</div>
+    <div class="q-text">Which input type creates a <strong>checkbox</strong>?</div>
+    <div class="options">
+      <button class="option-btn" onclick="checkMCQ('q13','A',['C'])">
+        <span class="opt-key">A</span> <code>&lt;input type="tick"&gt;</code>
+      </button>
+      <button class="option-btn" onclick="checkMCQ('q13','B',['C'])">
+        <span class="opt-key">B</span> <code>&lt;input type="radio"&gt;</code>
+      </button>
+      <button class="option-btn" onclick="checkMCQ('q13','C',['C'])">
+        <span class="opt-key">C</span> <code>&lt;input type="checkbox"&gt;</code>
+      </button>
+      <button class="option-btn" onclick="checkMCQ('q13','D',['C'])">
+        <span class="opt-key">D</span> <code>&lt;input type="select"&gt;</code>
+      </button>
+    </div>
+    <div class="feedback" id="q13-fb"></div>
+  </div>
+
+  <!-- Q14 Code reading -->
+  <div class="question-card" id="q14">
+    <div class="q-label">Q14 · Code Reading</div>
+    <div class="q-text">What does the <code>colspan="2"</code> attribute do in this table cell?</div>
+    <div class="code-block"><span class="tag">&lt;td</span> <span class="attr">colspan</span>=<span class="val">"2"</span><span class="tag">&gt;</span>Total<span class="tag">&lt;/td&gt;</span></div>
+    <div class="options">
+      <button class="option-btn" onclick="checkMCQ('q14','A',['A'])">
+        <span class="opt-key">A</span> Merges the cell across 2 columns
+      </button>
+      <button class="option-btn" onclick="checkMCQ('q14','B',['A'])">
+        <span class="opt-key">B</span> Adds 2px padding to the cell
+      </button>
+      <button class="option-btn" onclick="checkMCQ('q14','C',['A'])">
+        <span class="opt-key">C</span> Spans the cell across 2 rows
+      </button>
+      <button class="option-btn" onclick="checkMCQ('q14','D',['A'])">
+        <span class="opt-key">D</span> Sets the cell width to 2 units
+      </button>
+    </div>
+    <div class="feedback" id="q14-fb"></div>
+  </div>
+
+  <!-- Q15 Fill -->
+  <div class="question-card" id="q15">
+    <div class="q-label">Q15 · Fill in the Blank</div>
+    <div class="q-text">The <code>&lt;form&gt;</code> attribute <code>________</code> specifies where to send the form data when submitted.</div>
+    <div class="fill-wrap">
+      <input class="fill-input" id="q15-input" placeholder="type attribute…" />
+      <button class="check-btn" onclick="checkFill('q15', ['action'])">Check</button>
+    </div>
+    <div class="feedback" id="q15-fb"></div>
+  </div>
+
+  <!-- SECTION 4 -->
+  <div class="section-header">
+    <div class="section-num">4</div>
+    <div class="section-title">Semantic HTML & Best Practices</div>
+    <div class="section-line"></div>
+    <span class="badge badge-advanced">Advanced</span>
+  </div>
+
+  <!-- Q16 MCQ -->
+  <div class="question-card" id="q16">
+    <div class="q-label">Q16 · Multiple Choice</div>
+    <div class="q-text">Which HTML5 element defines the <strong>main navigation</strong> links of a page?</div>
+    <div class="options">
+      <button class="option-btn" onclick="checkMCQ('q16','A',['B'])">
+        <span class="opt-key">A</span> <code>&lt;menu&gt;</code>
+      </button>
+      <button class="option-btn" onclick="checkMCQ('q16','B',['B'])">
+        <span class="opt-key">B</span> <code>&lt;nav&gt;</code>
+      </button>
+      <button class="option-btn" onclick="checkMCQ('q16','C',['B'])">
+        <span class="opt-key">C</span> <code>&lt;navigation&gt;</code>
+      </button>
+      <button class="option-btn" onclick="checkMCQ('q16','D',['B'])">
+        <span class="opt-key">D</span> <code>&lt;links&gt;</code>
+      </button>
+    </div>
+    <div class="feedback" id="q16-fb"></div>
+  </div>
+
+  <!-- Q17 MCQ -->
+  <div class="question-card" id="q17">
+    <div class="q-label">Q17 · Multiple Choice</div>
+    <div class="q-text">What is the correct way to link an <strong>external CSS stylesheet</strong>?</div>
+    <div class="options">
+      <button class="option-btn" onclick="checkMCQ('q17','A',['C'])">
+        <span class="opt-key">A</span> <code>&lt;style src="style.css"&gt;</code>
+      </button>
+      <button class="option-btn" onclick="checkMCQ('q17','B',['C'])">
+        <span class="opt-key">B</span> <code>&lt;css link="style.css"&gt;</code>
+      </button>
+      <button class="option-btn" onclick="checkMCQ('q17','C',['C'])">
+        <span class="opt-key">C</span> <code>&lt;link rel="stylesheet" href="style.css"&gt;</code>
+      </button>
+      <button class="option-btn" onclick="checkMCQ('q17','D',['C'])">
+        <span class="opt-key">D</span> <code>&lt;script type="css" src="style.css"&gt;</code>
+      </button>
+    </div>
+    <div class="feedback" id="q17-fb"></div>
+  </div>
+
+  <!-- Q18 Fill -->
+  <div class="question-card" id="q18">
+    <div class="q-label">Q18 · Fill in the Blank</div>
+    <div class="q-text">The semantic element <code>________</code> is used for standalone content that makes sense on its own (e.g. blog post, news story).</div>
+    <div class="fill-wrap">
+      <input class="fill-input" id="q18-input" placeholder="type tag…" />
+      <button class="check-btn" onclick="checkFill('q18', ['<article>','article','&lt;article&gt;'])">Check</button>
+    </div>
+    <div class="feedback" id="q18-fb"></div>
+  </div>
+
+  <!-- Q19 Code reading -->
+  <div class="question-card" id="q19">
+    <div class="q-label">Q19 · Code Reading</div>
+    <div class="q-text">What is the purpose of the <code>lang</code> attribute in this tag?</div>
+    <div class="code-block"><span class="tag">&lt;html</span> <span class="attr">lang</span>=<span class="val">"en"</span><span class="tag">&gt;</span></div>
+    <div class="options">
+      <button class="option-btn" onclick="checkMCQ('q19','A',['B'])">
+        <span class="opt-key">A</span> It sets the page text encoding
+      </button>
+      <button class="option-btn" onclick="checkMCQ('q19','B',['B'])">
+        <span class="opt-key">B</span> It declares the language for accessibility and search engines
+      </button>
+      <button class="option-btn" onclick="checkMCQ('q19','C',['B'])">
+        <span class="opt-key">C</span> It forces the browser to load an English dictionary
+      </button>
+      <button class="option-btn" onclick="checkMCQ('q19','D',['B'])">
+        <span class="opt-key">D</span> It prevents translation by browser tools
+      </button>
+    </div>
+    <div class="feedback" id="q19-fb"></div>
+  </div>
+
+  <!-- Q20 Drag -->
+  <div class="question-card" id="q20">
+    <div class="q-label">Q20 · Drag & Drop</div>
+    <div class="q-text">Arrange the semantic page structure tags in the correct order (top → bottom of a typical HTML page):</div>
+    <div class="drag-area" id="q20-bank">
+      <div class="drag-item" draggable="true" data-val="main">main</div>
+      <div class="drag-item" draggable="true" data-val="header">header</div>
+      <div class="drag-item" draggable="true" data-val="footer">footer</div>
+      <div class="drag-item" draggable="true" data-val="nav">nav</div>
+    </div>
+    <div class="drop-zone" id="q20-drop" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleDrop('q20',event)">
+      Drop in page order…
+    </div>
+    <div style="margin-top:10px;display:flex;gap:8px;">
+      <button class="check-btn" onclick="checkDrag('q20', ['header','nav','main','footer'])">Check</button>
+      <button class="check-btn" style="background:var(--surface);color:var(--text);border:1px solid var(--border);" onclick="resetDrag('q20')">Reset</button>
+    </div>
+    <div class="feedback" id="q20-fb"></div>
+  </div>
+
+</main>
+
+<!-- Finish panel -->
+<div id="finish-panel">
+  <div class="finish-score" id="finish-score">—</div>
+  <div class="finish-msg" id="finish-msg">loading…</div>
+  <button class="restart-btn" onclick="restartQuiz()">↺ Try Again</button>
+</div>
+
+<script>
+  // State
+  let score = 0, correct = 0, wrong = 0, answered = 0;
+  const TOTAL = 20;
+  const dragState = {};
+
+  function updateScoreBar() {
+    document.getElementById('score-num').textContent = score;
+    document.getElementById('correct-num').textContent = correct;
+    document.getElementById('wrong-num').textContent = wrong;
+    document.getElementById('progress').style.width = (answered / TOTAL * 100) + '%';
+    document.getElementById('progress-label').textContent = answered + ' / ' + TOTAL;
+  }
+
+  // MCQ checker
+  function checkMCQ(qid, chosen, correct_keys) {
+    const card = document.getElementById(qid);
+    const btns = card.querySelectorAll('.option-btn');
+    const keys = ['A','B','C','D'];
+    const isCorrect = correct_keys.includes(chosen);
+
+    btns.forEach((btn, i) => {
+      btn.disabled = true;
+      if (correct_keys.includes(keys[i])) btn.classList.add('correct-ans');
+    });
+
+    const chosenIdx = keys.indexOf(chosen);
+    if (!isCorrect) {
+      btns[chosenIdx].classList.remove('correct-ans');
+      btns[chosenIdx].classList.add('wrong-ans');
+      card.classList.add('shake');
+      setTimeout(() => card.classList.remove('shake'), 500);
+    }
+
+    registerAnswer(qid, isCorrect, correct_keys[0]);
+  }
+
+  // Fill in the blank checker
+  function checkFill(qid, acceptables) {
+    const input = document.getElementById(qid + '-input');
+    const val = input.value.trim().toLowerCase();
+    const isCorrect = acceptables.some(a => val === a.toLowerCase());
+
+    input.disabled = true;
+    input.classList.add(isCorrect ? 'correct-field' : 'wrong-field');
+    document.querySelector(`#${qid} .check-btn`).disabled = true;
+
+    if (!isCorrect) {
+      const card = document.getElementById(qid);
+      card.classList.add('shake');
+      setTimeout(() => card.classList.remove('shake'), 500);
+    }
+
+    registerAnswer(qid, isCorrect, acceptables[0]);
+  }
+
+  // Drag & Drop
+  let draggedVal = null, draggedEl = null;
+
+  document.addEventListener('dragstart', e => {
+    if (e.target.classList.contains('drag-item')) {
+      draggedVal = e.target.dataset.val;
+      draggedEl = e.target;
+      setTimeout(() => e.target.classList.add('dragging'), 0);
+    }
+  });
+
+  document.addEventListener('dragend', e => {
+    if (e.target.classList.contains('drag-item')) {
+      e.target.classList.remove('dragging');
+    }
+  });
+
+  function handleDrop(qid, e) {
+    e.preventDefault();
+    const zone = document.getElementById(qid + '-drop');
+    zone.classList.remove('drag-over');
+    if (!draggedVal || !draggedEl) return;
+
+    if (!dragState[qid]) dragState[qid] = [];
+    dragState[qid].push(draggedVal);
+    draggedEl.classList.add('used');
+
+    // Clear placeholder text
+    if (zone.textContent.includes('Drop')) zone.innerHTML = '';
+
+    const tag = document.createElement('div');
+    tag.className = 'dropped-tag';
+    tag.textContent = draggedVal;
+    tag.onclick = () => {
+      // Remove from state
+      dragState[qid] = dragState[qid].filter((v,i,a) => {
+        const idx = a.indexOf(v);
+        return !(v === draggedVal && idx === dragState[qid].indexOf(v));
+      });
+      // Actually remove this specific instance
+      const allVals = [...zone.querySelectorAll('.dropped-tag')].map(t => t.textContent);
+      const removeIdx = allVals.indexOf(draggedVal);
+      dragState[qid].splice(removeIdx, 1);
+
+      // Re-enable source
+      document.querySelectorAll(`#${qid}-bank .drag-item`).forEach(el => {
+        if (el.dataset.val === tag.textContent && el.classList.contains('used')) {
+          el.classList.remove('used');
+          return;
+        }
+      });
+
+      tag.remove();
+      if (!zone.querySelector('.dropped-tag')) zone.innerHTML = 'Drop tags here in order…';
+    };
+    zone.appendChild(tag);
+
+    draggedVal = null;
+    draggedEl = null;
+  }
+
+  function checkDrag(qid, correctOrder) {
+    const zone = document.getElementById(qid + '-drop');
+    const placed = [...zone.querySelectorAll('.dropped-tag')].map(t => t.textContent);
+
+    // Decode HTML entities for comparison
+    const decode = s => s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&');
+    const placedDecoded = placed.map(decode);
+    const correctDecoded = correctOrder.map(decode);
+
+    const isCorrect = JSON.stringify(placedDecoded) === JSON.stringify(correctDecoded);
+
+    // Disable drag items
+    document.querySelectorAll(`#${qid}-bank .drag-item`).forEach(el => el.setAttribute('draggable','false'));
+    zone.style.pointerEvents = 'none';
+    document.querySelectorAll(`#${qid} .check-btn`).forEach(b => b.disabled = true);
+
+    if (!isCorrect) {
+      const card = document.getElementById(qid);
+      card.classList.add('shake');
+      setTimeout(() => card.classList.remove('shake'), 500);
+    }
+
+    registerAnswer(qid, isCorrect, correctOrder.join(' → '));
+  }
+
+  function resetDrag(qid) {
+    dragState[qid] = [];
+    const zone = document.getElementById(qid + '-drop');
+    zone.innerHTML = 'Drop tags here in order…';
+    document.querySelectorAll(`#${qid}-bank .drag-item`).forEach(el => {
+      el.classList.remove('used','dragging');
+      el.setAttribute('draggable','true');
+    });
+  }
+
+  // Register answer + feedback
+  function registerAnswer(qid, isCorrect, hint) {
+    answered++;
+    if (isCorrect) {
+      score += 5;
+      correct++;
+    } else {
+      wrong++;
+    }
+    updateScoreBar();
+
+    const fb = document.getElementById(qid + '-fb');
+    fb.className = 'feedback show ' + (isCorrect ? 'ok' : 'bad');
+    fb.innerHTML = isCorrect
+      ? `<span class="feedback-icon">✓</span><span>Correct! Well done.</span>`
+      : `<span class="feedback-icon">✗</span><span>Not quite. Correct answer: <strong>${hint}</strong></span>`;
+
+    if (answered === TOTAL) setTimeout(showFinish, 800);
+  }
+
+  function showFinish() {
+    document.getElementById('quiz-main').style.display = 'none';
+    const panel = document.getElementById('finish-panel');
+    panel.classList.add('show');
+    document.getElementById('finish-score').innerHTML = `<span>${score}</span><span style="color:var(--muted);font-size:40px"> / 100</span>`;
+
+    let msg;
+    if (score >= 90) msg = '// Outstanding. You know your HTML inside out.';
+    else if (score >= 70) msg = '// Solid work. A few rough edges to polish.';
+    else if (score >= 50) msg = '// Good start! Keep practicing.';
+    else msg = '// Don\'t worry — every expert was once a beginner.';
+
+    document.getElementById('finish-msg').textContent = msg;
+  }
+
+  function restartQuiz() {
+    location.reload();
+  }
+
+  updateScoreBar();
+</script>
+
+</body>
+</html>
